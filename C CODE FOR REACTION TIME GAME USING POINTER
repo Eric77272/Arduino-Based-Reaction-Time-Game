@@ -1,0 +1,92 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// LCD
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// Pins
+int redPin = 8;
+int yellowPin = 9;
+int greenPin = 10;
+int buzzerPin = 6;
+int buttonPin = 7;
+
+// Pointer variables
+int *pRed = &redPin;
+int *pYellow = &yellowPin;
+int *pGreen = &greenPin;
+int *pBuzzer = &buzzerPin;
+int *pButton = &buttonPin;
+
+// Time variables
+unsigned long startTime;
+unsigned long reactionTime;
+
+void setup() {
+  pinMode(*pRed, OUTPUT);
+  pinMode(*pYellow, OUTPUT);
+  pinMode(*pGreen, OUTPUT);
+  pinMode(*pBuzzer, OUTPUT);
+  pinMode(*pButton, INPUT_PULLUP);
+
+  lcd.init();
+  lcd.backlight();
+
+  lcd.setCursor(0,0);
+  lcd.print("ReacTimeX");
+  lcd.setCursor(0,1);
+  lcd.print("Press Button");
+  delay(2000);
+}
+
+void loop() {
+  lcd.clear();
+  lcd.print("Get Ready...");
+  
+  digitalWrite(*pRed, HIGH);
+  delay(2000);
+  digitalWrite(*pRed, LOW);
+
+  digitalWrite(*pYellow, HIGH);
+  delay(2000);
+  digitalWrite(*pYellow, LOW);
+
+  delay(random(2000, 5000));  // random delay
+
+  lcd.clear();
+  lcd.print("GO!!!");
+
+  digitalWrite(*pGreen, HIGH);
+  startTime = millis();   // start timing
+
+  while (digitalRead(*pButton) == HIGH); // wait for press
+
+  reactionTime = millis() - startTime;
+
+  digitalWrite(*pGreen, LOW);
+  digitalWrite(*pBuzzer, HIGH);
+  delay(200);
+  digitalWrite(*pBuzzer, LOW);
+
+  lcd.clear();
+  lcd.setCursor(0,0);
+  lcd.print("Time: ");
+  lcd.print(reactionTime);
+  lcd.print(" ms");
+
+  lcd.setCursor(0,1);
+
+  if (reactionTime < 300) {
+    lcd.print("Excellent!");
+  }
+  else if (reactionTime < 600) {
+    lcd.print("Well Done!");
+  }
+  else {
+    lcd.print("Better Luck!");
+  }
+
+  delay(5000);
+}
+
+
